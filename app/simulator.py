@@ -18,7 +18,7 @@ import random
 import time
 from datetime import datetime, timezone
 
-CAR_ID = "car_fleet_nissan_9842"
+CAR_ID = "acc001"
 
 # --- Vehicle constants (roughly a small petrol hatchback) ----------------------
 IDLE_RPM = 800.0
