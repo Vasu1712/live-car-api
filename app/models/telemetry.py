@@ -47,16 +47,24 @@ class SafetyBehavior(BaseModel):
     dtc: Optional[str] = Field(None, description="Active diagnostic trouble code, if any")
 
 
+class Maintenance(BaseModel):
+    last_serviced_date: str = Field(..., description="Date of last service (ISO-8601 date)")
+    last_serviced_odometer_km: float = Field(..., description="Odometer reading (km) at last service")
+    total_kms: float = Field(..., description="Lifetime distance travelled (km) — never reset")
+
+
 class Telemetry(BaseModel):
     """A single live frame of the vehicle's state."""
 
     car_id: str
+    car_name: str
     timestamp: str = Field(..., description="UTC ISO-8601 sample time")
     vehicle_state: VehicleState
     powertrain: Powertrain
     thermal_fluids: ThermalFluids
     geospatial: Geospatial
     safety_behavior: SafetyBehavior
+    maintenance: Maintenance
 
 
 class FaultRequest(BaseModel):
