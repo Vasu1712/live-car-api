@@ -19,6 +19,7 @@ import time
 from datetime import datetime, timezone
 
 CAR_ID = "acc001"
+CAR_NAME = "Ford Mustang GT (5.0L V8)"
 
 # --- Vehicle constants (roughly a small petrol hatchback) ----------------------
 IDLE_RPM = 800.0
@@ -67,6 +68,11 @@ class VehicleSimulator:
         self._coolant = 88.0
         self._fuel_pct = 72.0
         self._odometer = 12450.0     # km on the clock
+
+        # Maintenance / service history.
+        self._last_serviced_date = "2026-03-14"
+        self._last_serviced_km = 9800.0   # odometer reading at last service
+        self._total_km = 12450.0          # lifetime distance, independent of (resettable) odometer
 
         # Geospatial state (starts near Gurugram, India).
         self._lat = 28.4595
@@ -124,6 +130,7 @@ class VehicleSimulator:
         # Distance, position, fuel, odometer.
         dist_km = self._speed * dt / 3600.0
         self._odometer += dist_km
+        self._total_km += dist_km
         self._advance_position(dist_km, dt)
         self._fuel_pct = max(
             0.0, self._fuel_pct - self._fuel_rate_lph() * dt / 3600.0 / TANK_LITRES * 100.0
@@ -209,6 +216,7 @@ class VehicleSimulator:
         load = self.engine_load
         return {
             "car_id": CAR_ID,
+            "car_name": CAR_NAME,
             "timestamp": _now_iso(),
             # vehicle_state
             "engine_running": running,
@@ -237,6 +245,10 @@ class VehicleSimulator:
             "harsh_braking_flag": running and self._accel <= HARSH_BRAKE_KMHS,
             "rapid_acceleration_flag": running and self._accel >= RAPID_ACCEL_KMHS,
             "dtc": self.dtc,
+            # maintenance
+            "last_serviced_date": self._last_serviced_date,
+            "last_serviced_odometer_km": round(self._last_serviced_km, 1),
+            "total_kms": round(self._total_km, 1),
         }
 
     async def set_engine(self, running: bool) -> None:

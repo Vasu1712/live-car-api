@@ -14,6 +14,7 @@ from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 from app.models.telemetry import (
     FaultRequest,
     Geospatial,
+    Maintenance,
     Powertrain,
     SafetyBehavior,
     Telemetry,
@@ -29,6 +30,7 @@ def _build(sample: dict) -> Telemetry:
     """Assemble the grouped telemetry payload from a flat simulator sample."""
     return Telemetry(
         car_id=sample["car_id"],
+        car_name=sample["car_name"],
         timestamp=sample["timestamp"],
         vehicle_state=VehicleState(
             engine_running=sample["engine_running"],
@@ -61,6 +63,11 @@ def _build(sample: dict) -> Telemetry:
             harsh_braking_flag=sample["harsh_braking_flag"],
             rapid_acceleration_flag=sample["rapid_acceleration_flag"],
             dtc=sample["dtc"],
+        ),
+        maintenance=Maintenance(
+            last_serviced_date=sample["last_serviced_date"],
+            last_serviced_odometer_km=sample["last_serviced_odometer_km"],
+            total_kms=sample["total_kms"],
         ),
     )
 
